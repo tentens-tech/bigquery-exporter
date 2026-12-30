@@ -357,7 +357,7 @@ suite_shutdown() {
   done
 
   # A server in the tools container accepts the query and never answers
-  start inflight metrics -e BIGQUERY_EMULATOR_HOST=localhost:9999
+  start inflight metrics -e BIGQUERY_EMULATOR_HOST=127.0.0.1:9999
   docker exec -d "$CUR-tools" nc -lk -p 9999 -e sleep 3600
   waitcheck "running query: sent" 30 eval 'tools netstat -tn | grep -E "127.0.0.1:9999 +ESTABLISHED"'
   docker kill -s TERM "$CUR" >/dev/null
