@@ -1,0 +1,31 @@
+# Runs the published image with the jobs of examples/jobs. The queries run in
+# PROJECT_ID, and this project pays for them.
+#
+#   gcloud auth application-default login
+#   PROJECT_ID=my-project EXPORTER_USER="$(id -u):$(id -g)" \
+#     docker compose -f examples/docker-compose.yaml up
+#   curl -s localhost:8080/metrics | grep ^bq_
+services:
+  bigquery-exporter:
+    image: ghcr.io/tentens-tech/bigquery-exporter:latest
+    # Your own UID can read the credentials file, the UID of the image (1010) can't
+    user: "${EXPORTER_USER:-1010:1010}"
+    environment:
+      PROJECT_ID: ${PROJECT_ID:?set PROJECT_ID to the project that runs the queries}
+      # The project_id of the example jobs, it only selects them
+      METRICS_PROJECT_IDS: example-project
+      # BigQuery rejects a query that would bill more than 1 GiB
+      MAX_BYTES_BILLED: "1073741824"
+      GOOGLE_APPLICATION_CREDENTIALS: /credentials.json
+    volumes:
+      - ./jobs:/app/metrics:ro
+      - type: bind
+        source: ${GOOGLE_APPLICATION_CREDENTIALS:-~/.config/gcloud/application_default_credentials.json}
+        target: /credentials.json
+        read_only: true
+    ports:
+      # localhost only: /metrics has no authentication
+      - "127.0.0.1:8080:8080"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]

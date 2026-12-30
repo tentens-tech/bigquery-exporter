@@ -1,0 +1,124 @@
+# The exporter in GKE with Workload Identity, without a key file. Replace
+# example-project and create the Google service account first, see "Kubernetes"
+# in README.md.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: bigquery-exporter
+  namespace: monitoring
+  annotations:
+    iam.gke.io/gcp-service-account: bigquery-exporter@example-project.iam.gserviceaccount.com
+---
+# One key per job file. The exporter reads the jobs only when it starts, so
+# restart it after a change:
+#   kubectl -n monitoring rollout restart deployment/bigquery-exporter
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bigquery-exporter-jobs
+  namespace: monitoring
+data:
+  active_jobs.yaml: |
+    project_id: example-project
+    name: active_jobs
+    description: BigQuery jobs created in the last 24 hours that are not done yet
+    type: gauge
+    period: 5m
+    prefix: active_jobs_
+    query: |
+      SELECT
+        COUNTIF(state = 'PENDING') AS pending,
+        COUNTIF(state = 'RUNNING') AS running,
+        IFNULL(MAX(TIMESTAMP_DIFF(CURRENT_TIMESTAMP(), creation_time, SECOND)), 0) AS oldest_age_seconds
+      FROM `region-us`.INFORMATION_SCHEMA.JOBS
+      WHERE creation_time > TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 24 HOUR)
+        AND state != 'DONE'
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bigquery-exporter
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: bigquery-exporter
+spec:
+  # Every replica runs every query, a second one doubles the cost
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: bigquery-exporter
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: bigquery-exporter
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: /metrics
+    spec:
+      serviceAccountName: bigquery-exporter
+      # The exporter does not call the Kubernetes API
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1010
+        runAsGroup: 1010
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: bigquery-exporter
+          image: ghcr.io/tentens-tech/bigquery-exporter:v1.0.0
+          env:
+            # Runs the queries and pays for them
+            - name: PROJECT_ID
+              value: example-project
+            # BigQuery rejects a query that would bill more than 1 GiB
+            - name: MAX_BYTES_BILLED
+              value: "1073741824"
+          ports:
+            - name: metrics
+              containerPort: 8080
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: metrics
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: metrics
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: jobs
+              mountPath: /app/metrics
+              readOnly: true
+      volumes:
+        - name: jobs
+          configMap:
+            name: bigquery-exporter-jobs
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bigquery-exporter
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: bigquery-exporter
+spec:
+  selector:
+    app.kubernetes.io/name: bigquery-exporter
+  ports:
+    - name: metrics
+      port: 8080
+      targetPort: metrics

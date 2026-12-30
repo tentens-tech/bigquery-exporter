@@ -1,0 +1,61 @@
+# bigquery-exporter image.
+#
+# The builder runs on the build host and cross-compiles for the target
+# platform, so a multi-arch build doesn't need emulation.
+#
+# Base images are pinned by digest. To update, resolve the new digests with
+#   docker buildx imagetools inspect golang:1.26-bookworm
+#   docker buildx imagetools inspect gcr.io/distroless/static-debian13:nonroot
+FROM --platform=$BUILDPLATFORM golang:1.26-bookworm@sha256:3b99e9aac875be108f84977411858dff8155b1ee26f154a4c025139f7b3353ff AS builder
+
+ARG TARGETOS=linux
+ARG TARGETARCH
+ARG GOPROXY=https://proxy.golang.org
+# Version printed by -version and exposed in bigquery_exporter_build_info
+ARG VERSION=dev
+
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download && go mod verify
+COPY main.go ./
+COPY pkg ./pkg
+RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
+    go build -trimpath \
+      -ldflags="-s -w -X main.version=${VERSION}" \
+      -o /out/bigquery-exporter .
+
+# The image runs as UID:GID 1010:1010 (override with --build-arg UID=... GID=...).
+# distroless has no useradd, so the passwd and group files of the final image
+# are written here: root and the app user, both without a login shell.
+ARG UID=1010
+ARG GID=1010
+RUN mkdir -p /out/etc && \
+    printf 'root:x:0:0:root:/root:/sbin/nologin\nappuser:x:%s:%s:appuser:/nonexistent:/sbin/nologin\n' "${UID}" "${GID}" > /out/etc/passwd && \
+    printf 'root:x:0:\nappuser:x:%s:\n' "${GID}" > /out/etc/group
+
+# distroless/static: no shell, no package manager, only CA certificates and
+# tzdata. The binary is static (CGO_ENABLED=0), so nothing else is needed at
+# runtime.
+FROM gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
+
+ARG VERSION=""
+ARG UID=1010
+ARG GID=1010
+LABEL org.opencontainers.image.title="bigquery-exporter" \
+      org.opencontainers.image.description="Prometheus exporter that runs SQL queries in BigQuery and exports the results as metrics" \
+      org.opencontainers.image.source="https://github.com/tentens-tech/bigquery-exporter" \
+      org.opencontainers.image.url="https://github.com/tentens-tech/bigquery-exporter" \
+      org.opencontainers.image.licenses="Apache-2.0" \
+      org.opencontainers.image.version="${VERSION}"
+
+# The binary is root-owned and read-only. The image works with a read-only root
+# filesystem, it writes nothing to disk.
+COPY --from=builder --chown=0:0 --chmod=0555 /out/bigquery-exporter /usr/local/bin/bigquery-exporter
+COPY --from=builder --chown=0:0 --chmod=0644 /out/etc/passwd /out/etc/group /etc/
+
+# The jobs are read from /app/metrics unless JOBS_DIR is set.
+WORKDIR /app
+EXPOSE 8080
+# Numeric user so that Kubernetes runAsNonRoot can verify it.
+USER ${UID}:${GID}
+ENTRYPOINT ["/usr/local/bin/bigquery-exporter"]

@@ -1,0 +1,24 @@
+# BigQuery jobs that wait or run now, and the age of the oldest one. The query
+# always returns one row, so the metrics are 0 and not missing when nothing runs.
+# There are no labels. The numbers may include the query of this job itself.
+#
+#   bq_active_jobs_pending
+#   bq_active_jobs_running
+#   bq_active_jobs_oldest_age_seconds
+#
+# Needs roles/bigquery.resourceViewer on the project. Replace region-us with the
+# location of your datasets.
+project_id: example-project
+name: active_jobs
+description: BigQuery jobs created in the last 24 hours that are not done yet
+type: gauge
+period: 5m
+prefix: active_jobs_
+query: |
+  SELECT
+    COUNTIF(state = 'PENDING') AS pending,
+    COUNTIF(state = 'RUNNING') AS running,
+    IFNULL(MAX(TIMESTAMP_DIFF(CURRENT_TIMESTAMP(), creation_time, SECOND)), 0) AS oldest_age_seconds
+  FROM `region-us`.INFORMATION_SCHEMA.JOBS
+  WHERE creation_time > TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 24 HOUR)
+    AND state != 'DONE'

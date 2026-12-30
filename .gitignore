@@ -1,0 +1,21 @@
+.idea/
+.vscode/
+.history/
+.env
+
+# Google credentials
+application_default_credentials.json
+*-credentials.json
+service-account*.json
+
+# Local job files, the default JOBS_DIR
+/metrics/
+
+# Build and test output
+/bigquery-exporter
+bin/
+dist/
+build/
+coverage.out
+junit.xml
+test/e2e/.logs/

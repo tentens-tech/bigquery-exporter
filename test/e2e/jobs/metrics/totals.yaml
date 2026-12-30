@@ -1,0 +1,8 @@
+# A counter without labels
+project_id: demo-project
+name: totals
+description: Orders since the shop was opened
+period: 1h
+query: SELECT SUM(orders) AS orders_total FROM shop.sales
+type: counter
+prefix: shop_

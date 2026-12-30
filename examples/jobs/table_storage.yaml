@@ -1,0 +1,28 @@
+# Rows, size and last write of the 100 largest tables. LIMIT keeps the number of
+# series small, it doesn't make the query cheaper. A TIMESTAMP column becomes a
+# Unix time in seconds, so the time since the last write is
+#
+#   time() - bq_table_last_modified_timestamp_seconds
+#
+# Needs roles/bigquery.metadataViewer or roles/bigquery.dataViewer on the project.
+# Replace region-us with the location of your datasets.
+project_id: example-project
+name: table_storage
+description: Rows, logical size and last write time of BigQuery tables
+type: gauge
+period: 1h
+prefix: table_
+labels:
+  - dataset
+  - table_name
+query: |
+  SELECT
+    table_schema AS dataset,
+    table_name,
+    total_rows,
+    total_logical_bytes AS logical_bytes,
+    storage_last_modified_time AS last_modified_timestamp_seconds
+  FROM `region-us`.INFORMATION_SCHEMA.TABLE_STORAGE
+  WHERE NOT deleted
+  ORDER BY total_logical_bytes DESC
+  LIMIT 100

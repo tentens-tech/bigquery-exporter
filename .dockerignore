@@ -1,0 +1,20 @@
+# Build outputs and local files that aren't needed to build the image.
+.git
+.github
+.idea/
+.vscode/
+.history/
+.env
+bigquery-exporter
+bin/
+build/
+dist/
+coverage.out
+junit.xml
+test/e2e/.logs/
+
+# Local job files and Google credentials must not reach the build context
+metrics/
+**/application_default_credentials.json
+**/*-credentials.json
+**/service-account*.json

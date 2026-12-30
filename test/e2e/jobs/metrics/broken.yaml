@@ -1,0 +1,8 @@
+# A query that fails: the other jobs must not be affected
+project_id: demo-project
+name: broken
+description: Reads a column that doesn't exist
+period: 1h
+query: SELECT no_such_column FROM shop.sales
+type: gauge
+prefix: shop_

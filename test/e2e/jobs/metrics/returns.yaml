@@ -1,0 +1,9 @@
+# A query that returns no rows
+project_id: demo-project
+name: returns
+description: Returned orders
+period: 1h
+query: SELECT country, orders AS returns FROM shop.sales WHERE orders < 0
+labels: [country]
+type: gauge
+prefix: shop_

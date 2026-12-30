@@ -1,0 +1,9 @@
+# A counter with a label: rows with the same labels are summed
+project_id: demo-project
+name: channels
+description: Orders by channel
+period: 1h
+query: SELECT channel, orders AS channel_orders_total FROM shop.sales
+labels: [channel]
+type: counter
+prefix: shop_

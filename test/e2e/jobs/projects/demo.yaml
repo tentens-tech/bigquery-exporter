@@ -1,0 +1,7 @@
+project_id: demo-project
+name: demo
+description: Orders of the web channel
+period: 1h
+query: SELECT SUM(orders) AS orders FROM shop.sales WHERE channel = 'web'
+type: gauge
+prefix: demo_

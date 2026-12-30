@@ -1,0 +1,5 @@
+project_id: demo-project
+name: daily
+period: 1d
+query: SELECT 1 AS up
+type: gauge

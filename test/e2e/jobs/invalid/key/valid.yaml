@@ -1,0 +1,5 @@
+project_id: demo-project
+name: valid
+period: 1h
+query: SELECT 1 AS up
+type: gauge

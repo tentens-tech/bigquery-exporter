@@ -1,0 +1,7 @@
+project_id: other-project
+name: other
+description: Orders of the app channel
+period: 1h
+query: SELECT SUM(orders) AS orders FROM shop.sales WHERE channel = 'app'
+type: gauge
+prefix: other_

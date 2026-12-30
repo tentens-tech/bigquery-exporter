@@ -1,0 +1,7 @@
+project_id: demo-project
+name: minutely
+description: Items in all warehouses
+period: 1m
+query: SELECT SUM(items) AS items FROM shop.stock
+type: gauge
+prefix: shop_minutely_

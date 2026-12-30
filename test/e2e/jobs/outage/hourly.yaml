@@ -1,0 +1,8 @@
+# The period is long, so only the retry after a failure can run it again soon
+project_id: demo-project
+name: hourly
+description: Items in all warehouses
+period: 1h
+query: SELECT SUM(items) AS items FROM shop.stock
+type: gauge
+prefix: shop_hourly_

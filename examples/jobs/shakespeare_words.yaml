@@ -1,0 +1,21 @@
+# A first job to try: a small public table that never changes. It needs no access
+# to your own data. BigQuery bills at least 10 MB for a query, the table is
+# smaller than that.
+#
+#   bq_shakespeare_words{corpus="hamlet"}
+#   bq_shakespeare_distinct_words{corpus="hamlet"}
+project_id: example-project
+name: shakespeare_words
+description: Words in the works of Shakespeare
+type: gauge
+period: 24h
+prefix: shakespeare_
+labels:
+  - corpus
+query: |
+  SELECT
+    corpus,
+    SUM(word_count) AS words,
+    COUNT(DISTINCT word) AS distinct_words
+  FROM `bigquery-public-data.samples.shakespeare`
+  GROUP BY corpus

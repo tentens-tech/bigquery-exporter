@@ -1,0 +1,29 @@
+# Initial data of the BigQuery emulator. Everything here is invented.
+projects:
+  - id: demo-project
+    datasets:
+      - id: shop
+        tables:
+          # read by the metrics suite, never changed
+          - id: sales
+            columns:
+              - {name: country, type: STRING}
+              - {name: channel, type: STRING}
+              - {name: orders, type: INTEGER}
+              - {name: revenue, type: FLOAT}
+              - {name: tax, type: NUMERIC}
+            data:
+              - {country: NL, channel: web, orders: 12, revenue: 340.25, tax: "71.45"}
+              - {country: PT, channel: app, orders: 7, revenue: 99.5, tax: "20.9"}
+              # NULL label
+              - {country: null, channel: web, orders: 3, revenue: 10.5, tax: "2.1"}
+              # NULL metric
+              - {country: SE, channel: app, orders: 5, revenue: null, tax: "1.25"}
+          # changed by the refresh suite
+          - id: stock
+            columns:
+              - {name: warehouse, type: STRING}
+              - {name: items, type: INTEGER}
+            data:
+              - {warehouse: north, items: 100}
+              - {warehouse: south, items: 50}

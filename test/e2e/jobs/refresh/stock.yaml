@@ -1,0 +1,9 @@
+project_id: demo-project
+name: stock
+description: Items in stock
+# raised to the minimum of one minute
+period: 10s
+query: SELECT warehouse, items FROM shop.stock
+labels: [warehouse]
+type: gauge
+prefix: shop_stock_

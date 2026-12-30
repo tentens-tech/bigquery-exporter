@@ -1,0 +1,11 @@
+# INT64, FLOAT64 and NUMERIC metrics, a NULL metric and a NULL label
+project_id: demo-project
+name: sales
+description: Sales by country and channel
+period: 1h
+query: |
+  SELECT country, channel, orders, revenue, tax
+  FROM shop.sales
+labels: [country, channel]
+type: gauge
+prefix: shop_
