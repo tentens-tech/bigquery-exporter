@@ -2,9 +2,8 @@
 https://github.com/tentens-tech/bigquery-exporter/actions/workflows/.*
 # Pages that need a signed-in user
 https://github.com/tentens-tech/bigquery-exporter/security/advisories/new
-# Badge images and report cards: external services that sometimes time out
+# Badge images: external services that sometimes time out
 https://img.shields.io/.*
-https://goreportcard.com/.*
 https://api.securityscorecards.dev/.*
 https://scorecard.dev/.*
 # Registry pages need a registry client
