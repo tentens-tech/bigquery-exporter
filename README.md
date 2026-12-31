@@ -3,7 +3,6 @@
 [![CI](https://github.com/tentens-tech/bigquery-exporter/actions/workflows/ci.yml/badge.svg)](https://github.com/tentens-tech/bigquery-exporter/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/tentens-tech/bigquery-exporter/actions/workflows/codeql.yml/badge.svg)](https://github.com/tentens-tech/bigquery-exporter/actions/workflows/codeql.yml)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/tentens-tech/bigquery-exporter/badge)](https://scorecard.dev/viewer/?uri=github.com/tentens-tech/bigquery-exporter)
-[![codecov](https://codecov.io/gh/tentens-tech/bigquery-exporter/branch/main/graph/badge.svg)](https://codecov.io/gh/tentens-tech/bigquery-exporter)
 [![Go Report Card](https://goreportcard.com/badge/github.com/tentens-tech/bigquery-exporter)](https://goreportcard.com/report/github.com/tentens-tech/bigquery-exporter)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/tentens-tech/bigquery-exporter)](https://github.com/tentens-tech/bigquery-exporter/releases)
